@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1F4E79" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Fidato – simple inventory, sales, purchases & banking capture" />
+  <title>Fidato</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --primary: #1F4E79;
+      --accent: #2E75B6;
+      --success: #548235;
+      --warn: #C65911;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 12px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-bottom: calc(64px + var(--safe-bottom));
+      -webkit-tap-highlight-color: transparent;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    }
+    header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.02em; }
+    header p { font-size: 0.75rem; opacity: 0.85; margin-top: 2px; }
+    .tabs {
+      display: flex;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 56px;
+      z-index: 40;
+      overflow-x: auto;
+    }
+    .tab {
+      flex: 1;
+      min-width: 72px;
+      text-align: center;
+      padding: 10px 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      border: none;
+      background: none;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .tab span { display: block; font-size: 1.1rem; margin-bottom: 2px; }
+    main { padding: 12px 14px 24px; max-width: 560px; margin: 0 auto; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+      border: 1px solid var(--border);
+    }
+    .card h2 { font-size: 0.95rem; color: var(--primary); margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+      margin-top: 10px;
+    }
+    label:first-of-type { margin-top: 0; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      -webkit-appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(46,117,182,.15);
+    }
+    .row { display: flex; gap: 10px; }
+    .row > * { flex: 1; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:active { background: #163a5c; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+    }
+    .btn-sm { padding: 8px 12px; font-size: 0.8rem; width: auto; display: inline-block; margin: 4px 4px 0 0; }
+    .list-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .list-item strong { color: var(--primary); }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .badge-ok { background: #d1fae5; color: #065f46; }
+    .badge-warn { background: #ffedd5; color: #9a3412; }
+    .badge-out { background: #fee2e2; color: #991b1b; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi {
+      background: var(--primary);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 12px;
+      text-align: center;
+    }
+    .kpi .val { font-size: 1.25rem; font-weight: 700; }
+    .kpi .lbl { font-size: 0.7rem; opacity: 0.85; margin-top: 2px; }
+    .kpi.green { background: var(--success); }
+    .toast {
+      position: fixed;
+      bottom: calc(72px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #111;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 24px;
+      font-size: 0.85rem;
+      opacity: 0;
+      transition: all .3s;
+      z-index: 100;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .empty { text-align: center; padding: 24px; color: var(--muted); font-size: 0.9rem; }
+    nav.bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding-bottom: var(--safe-bottom);
+      z-index: 50;
+    }
+    nav.bottom button {
+      flex: 1;
+      padding: 8px 4px 6px;
+      border: none;
+      background: none;
+      font-size: 0.65rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    nav.bottom button.active { color: var(--primary); font-weight: 700; }
+    nav.bottom button span { display: block; font-size: 1.2rem; }
+    .export-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>FIDATO</h1>
+    <p>Sales · Purchases · Banking · Stock</p>
+  </header>
+
+  <div class="tabs" id="topTabs">
+    <button class="tab active" data-panel="home"><span>📊</span>Home</button>
+    <button class="tab" data-panel="sale"><span>🧾</span>Sale</button>
+    <button class="tab" data-panel="purchase"><span>📦</span>Purchase</button>
+    <button class="tab" data-panel="items"><span>🏷️</span>Items</button>
+    <button class="tab" data-panel="bank"><span>🏦</span>Banking</button>
+    <button class="tab" data-panel="data"><span>📋</span>Data</button>
+  </div>
+
+  <main>
+    <!-- HOME -->
+    <section class="panel active" id="home">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="val" id="kpiSales">0.00</div><div class="lbl">Sales today</div></div>
+        <div class="kpi green"><div class="val" id="kpiCash">0.00</div><div class="lbl">Cash on hand*</div></div>
+        <div class="kpi"><div class="val" id="kpiPurch">0.00</div><div class="lbl">Purchases today</div></div>
+        <div class="kpi"><div class="val" id="kpiCount">0</div><div class="lbl">Sales count</div></div>
+      </div>
+      <div class="card">
+        <h2>Quick actions</h2>
+        <button class="btn btn-primary" onclick="showPanel('sale')">+ New Sale</button>
+        <button class="btn btn-outline" style="margin-top:8px" onclick="showPanel('purchase')">+ Record Purchase</button>
+        <button class="btn btn-outline" style="margin-top:8px" onclick="showPanel('bank')">+ Banking entry</button>
+      </div>
+      <div class="card">
+        <h2>Recent sales</h2>
+        <div id="recentSales" class="empty">No sales yet. Capture your first sale.</div>
+      </div>
+      <p class="muted" style="margin-top:8px">* Cash on hand = opening float + cash sales − cash expenses − deposits (simplified).</p>
+    </section>
+
+    <!-- SALE -->
+    <section class="panel" id="sale">
+      <div class="card">
+        <h2>Capture Sale</h2>
+        <label>Item name / SKU</label>
+        <input id="s_item" list="itemList" placeholder="e.g. Mineral Water 500ml" autocomplete="off" />
+        <datalist id="itemList"></datalist>
+        <div class="row">
+          <div>
+            <label>Qty</label>
+            <input id="s_qty" type="number" inputmode="decimal" step="0.01" min="0" value="1" />
+          </div>
+          <div>
+            <label>Unit price (auto)</label>
+            <input id="s_price" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Auto from item" required />
+          </div>
+        </div>
+        <label>Batch / Lot (FIFO)</label>
+        <input id="s_batch" placeholder="e.g. B-AQ-1101" />
+        <label>Customer ref</label>
+        <input id="s_customer" list="custList" placeholder="WALK-IN or customer ID" value="WALK-IN" />
+        <datalist id="custList"></datalist>
+        <div class="row">
+          <div>
+            <label>Staff</label>
+            <select id="s_staff">
+              <option>Cashier 1</option>
+              <option>Cashier 2</option>
+              <option>Manager</option>
+              <option>Admin</option>
+            </select>
+          </div>
+          <div>
+            <label>Payment</label>
+            <select id="s_pay">
+              <option>Cash</option>
+              <option>Mobile Money</option>
+              <option>Bank Transfer</option>
+              <option>Card</option>
+              <option>Credit</option>
+            </select>
+          </div>
+        </div>
+        <label>Receipt no (optional)</label>
+        <input id="s_receipt" placeholder="Auto if empty" />
+        <button class="btn btn-primary" onclick="saveSale()">Save Sale</button>
+      </div>
+    </section>
+
+    <!-- PURCHASE -->
+    <section class="panel" id="purchase">
+      <div class="card">
+        <h2>Record Purchase / Stock In</h2>
+        <label>Item name / SKU</label>
+        <input id="p_item" list="itemList" placeholder="Item name" />
+        <div class="row">
+          <div>
+            <label>Qty received</label>
+            <input id="p_qty" type="number" inputmode="decimal" step="0.01" min="0" />
+          </div>
+          <div>
+            <label>Unit cost</label>
+            <input id="p_cost" type="number" inputmode="decimal" step="0.01" min="0" />
+          </div>
+        </div>
+        <label>Batch / Lot No *</label>
+        <input id="p_batch" placeholder="Required for FIFO" />
+        <div class="row">
+          <div>
+            <label>Purchase date</label>
+            <input id="p_date" type="date" />
+          </div>
+          <div>
+            <label>Expiry (optional)</label>
+            <input id="p_expiry" type="date" />
+          </div>
+        </div>
+        <label>Supplier</label>
+        <input id="p_supplier" placeholder="Supplier name" />
+        <label>Invoice / Ref</label>
+        <input id="p_invoice" />
+        <button class="btn btn-primary" onclick="savePurchase()">Save Purchase</button>
+      </div>
+    </section>
+
+    <!-- BANKING -->
+    <section class="panel" id="bank">
+      <div class="card">
+        <h2>Banking & Cash</h2>
+        <label>Type</label>
+        <select id="b_type">
+          <option value="deposit">Bank Deposit</option>
+          <option value="withdrawal">Cash Withdrawal / Float top-up</option>
+          <option value="expense">Cash Expense</option>
+          <option value="opening">Set Opening Float</option>
+        </select>
+        <label>Amount</label>
+        <input id="b_amount" type="number" inputmode="decimal" step="0.01" min="0" />
+        <label>Note</label>
+        <input id="b_note" placeholder="Optional note" />
+        <button class="btn btn-primary" onclick="saveBank()">Save Entry</button>
+      </div>
+      <div class="card">
+        <h2>Cash summary</h2>
+        <div id="bankSummary" class="muted">No entries yet.</div>
+      </div>
+    </section>
+
+    <!-- ITEMS -->
+    <section class="panel" id="items">
+      <div class="card">
+        <h2 id="itemFormTitle">Add item</h2>
+        <input type="hidden" id="i_edit_index" value="" />
+        <label>Item name *</label>
+        <input id="i_name" placeholder="e.g. Mineral Water 500ml" />
+        <div class="row">
+          <div>
+            <label>Buying price (cost) *</label>
+            <input id="i_cost" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" />
+          </div>
+          <div>
+            <label>Selling price *</label>
+            <input id="i_price" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" />
+          </div>
+        </div>
+        <div class="muted" id="i_margin_hint" style="margin-top:6px"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn btn-primary" id="i_save_btn" onclick="saveItem()">Save item</button>
+          <button class="btn btn-outline" id="i_cancel_btn" style="display:none;margin-top:14px" onclick="cancelEditItem()">Cancel</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Item catalogue</h2>
+        <p class="muted" style="margin-bottom:8px">Cost, selling price and margin. Used to auto-fill Sales and Purchases.</p>
+        <div id="itemListUI" class="empty">No items yet.</div>
+      </div>
+    </section>
+
+    <!-- DATA -->
+    <section class="panel" id="data">
+      <div class="card">
+        <h2>Stored data (this device)</h2>
+        <p class="muted" style="margin-bottom:8px">Data is saved in your browser (localStorage). Export to CSV then paste into the Fidato Excel template.</p>
+        <div class="export-bar">
+          <button class="btn btn-sm btn-outline" onclick="exportCSV('sales')">Export Sales CSV</button>
+          <button class="btn btn-sm btn-outline" onclick="exportCSV('purchases')">Export Purchases CSV</button>
+          <button class="btn btn-sm btn-outline" onclick="exportCSV('banking')">Export Banking CSV</button>
+          <button class="btn btn-sm btn-outline" onclick="exportCSV('items')">Export Items CSV</button>
+          <button class="btn btn-sm btn-outline" onclick="exportAllJSON()">Export All JSON</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>All sales</h2>
+        <div id="allSales" class="empty">—</div>
+      </div>
+      <div class="card">
+        <h2>All purchases</h2>
+        <div id="allPurchases" class="empty">—</div>
+      </div>
+      <div class="card">
+        <button class="btn btn-outline" style="color:var(--warn);border-color:var(--warn)" onclick="clearAll()">Clear all local data</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---------- Storage helpers ----------
+    const KEYS = { sales: 'fidato_sales', purchases: 'fidato_purchases', banking: 'fidato_banking', items: 'fidato_items', opening: 'fidato_opening' };
+
+    function load(key) {
+      try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; }
+    }
+    function save(key, data) {
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+    function uid(prefix) {
+      const n = Date.now().toString(36).toUpperCase();
+      return prefix + '-' + n.slice(-6);
+    }
+    function today() {
+      return new Date().toISOString().slice(0, 10);
+    }
+    function money(n) {
+      return (Number(n) || 0).toFixed(2);
+    }
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // Seed default items with cost (buying) + selling price (aligned with Excel)
+    const DEFAULT_ITEMS = [
+      { name: 'Mineral Water 500ml', cost: 0.80, price: 1.50 },
+      { name: 'Potato Chips 50g', cost: 1.20, price: 2.00 },
+      { name: 'Full Cream Milk 1L', cost: 2.40, price: 3.50 },
+      { name: 'Dishwashing Liquid 750ml', cost: 2.80, price: 4.25 },
+      { name: 'Toothpaste 100g', cost: 1.90, price: 3.00 },
+      { name: 'Cola Soft Drink 330ml', cost: 1.10, price: 1.80 },
+      { name: 'Bread Loaf White', cost: 1.50, price: 2.50 },
+      { name: 'Battery AA (4-pack)', cost: 3.50, price: 5.50 }
+    ];
+    function ensureItems() {
+      let items = load(KEYS.items);
+      if (!items.length) {
+        items = DEFAULT_ITEMS.map(d => ({ ...d }));
+        save(KEYS.items, items);
+      } else {
+        let changed = false;
+        items = items.map(i => {
+          if (typeof i === 'string') {
+            changed = true;
+            const def = DEFAULT_ITEMS.find(d => d.name === i);
+            return def ? { ...def } : { name: i, cost: 0, price: 0 };
+          }
+          const out = { name: i.name, cost: Number(i.cost) || 0, price: Number(i.price) || 0 };
+          if (i.cost == null || i.price == null) {
+            const def = DEFAULT_ITEMS.find(d => d.name === i.name);
+            if (def) {
+              if (i.cost == null) out.cost = def.cost;
+              if (i.price == null) out.price = def.price;
+              changed = true;
+            }
+          }
+          return out;
+        });
+        if (changed) save(KEYS.items, items);
+      }
+      const dl = document.getElementById('itemList');
+      if (dl) dl.innerHTML = items.map(i => `<option value="${i.name}">`).join('');
+      renderItemList();
+    }
+
+    function findItem(name) {
+      return load(KEYS.items).find(i => i.name === name) || null;
+    }
+
+    function autofillSalePrice() {
+      const name = document.getElementById('s_item').value.trim();
+      if (!name) return;
+      const found = findItem(name);
+      if (found && found.price > 0) {
+        document.getElementById('s_price').value = Number(found.price).toFixed(2);
+      }
+    }
+
+    function autofillPurchaseCost() {
+      const name = document.getElementById('p_item').value.trim();
+      if (!name) return;
+      const found = findItem(name);
+      if (found && found.cost > 0) {
+        document.getElementById('p_cost').value = Number(found.cost).toFixed(2);
+      }
+    }
+
+    function marginPct(cost, price) {
+      cost = Number(cost) || 0;
+      price = Number(price) || 0;
+      if (price <= 0) return null;
+      return ((price - cost) / price) * 100;
+    }
+
+    function renderItemList() {
+      const box = document.getElementById('itemListUI');
+      if (!box) return;
+      const items = load(KEYS.items);
+      if (!items.length) {
+        box.innerHTML = '<div class="empty">No items yet. Add one above.</div>';
+        return;
+      }
+      box.innerHTML = items.map((it, idx) => {
+        const m = marginPct(it.cost, it.price);
+        const mLabel = m == null ? '—' : m.toFixed(1) + '%';
+        const mClass = m == null ? '' : (m >= 30 ? 'badge-ok' : (m >= 15 ? 'badge-warn' : 'badge-out'));
+        return `<div class="list-item">
+          <strong>${it.name}</strong>
+          <div class="muted">Cost ${money(it.cost)} · Sell ${money(it.price)} · Margin <span class="badge ${mClass}">${mLabel}</span></div>
+          <div style="margin-top:6px">
+            <button class="btn btn-sm btn-outline" onclick="editItem(${idx})">Edit</button>
+            <button class="btn btn-sm btn-outline" style="color:var(--warn);border-color:var(--warn)" onclick="deleteItem(${idx})">Delete</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function updateMarginHint() {
+      const cost = parseFloat(document.getElementById('i_cost').value);
+      const price = parseFloat(document.getElementById('i_price').value);
+      const el = document.getElementById('i_margin_hint');
+      if (!el) return;
+      if (isNaN(cost) || isNaN(price) || price <= 0) {
+        el.textContent = '';
+        return;
+      }
+      const m = marginPct(cost, price);
+      const profit = price - cost;
+      el.textContent = `Margin: ${m.toFixed(1)}% · Profit per unit: ${money(profit)}`;
+    }
+
+    function saveItem() {
+      const name = document.getElementById('i_name').value.trim();
+      const cost = parseFloat(document.getElementById('i_cost').value);
+      const price = parseFloat(document.getElementById('i_price').value);
+      if (!name) { toast('Item name is required'); return; }
+      if (isNaN(cost) || cost < 0) { toast('Buying price (cost) is required'); return; }
+      if (isNaN(price) || price <= 0) { toast('Selling price is required'); return; }
+
+      let items = load(KEYS.items);
+      const editIdx = document.getElementById('i_edit_index').value;
+      if (editIdx !== '') {
+        const i = parseInt(editIdx, 10);
+        // prevent duplicate name on another row
+        const clash = items.findIndex((it, j) => j !== i && it.name === name);
+        if (clash >= 0) { toast('Another item already has that name'); return; }
+        items[i] = { name, cost, price };
+        toast('Item updated');
+      } else {
+        if (items.find(it => it.name === name)) { toast('Item already exists — edit it instead'); return; }
+        items.push({ name, cost, price });
+        toast('Item added');
+      }
+      save(KEYS.items, items);
+      ensureItems();
+      cancelEditItem();
+    }
+
+    function editItem(idx) {
+      const items = load(KEYS.items);
+      const it = items[idx];
+      if (!it) return;
+      document.getElementById('i_edit_index').value = String(idx);
+      document.getElementById('i_name').value = it.name;
+      document.getElementById('i_cost').value = Number(it.cost).toFixed(2);
+      document.getElementById('i_price').value = Number(it.price).toFixed(2);
+      document.getElementById('itemFormTitle').textContent = 'Edit item';
+      document.getElementById('i_save_btn').textContent = 'Update item';
+      document.getElementById('i_cancel_btn').style.display = 'block';
+      updateMarginHint();
+      showPanel('items');
+      window.scrollTo(0, 0);
+    }
+
+    function cancelEditItem() {
+      document.getElementById('i_edit_index').value = '';
+      document.getElementById('i_name').value = '';
+      document.getElementById('i_cost').value = '';
+      document.getElementById('i_price').value = '';
+      document.getElementById('itemFormTitle').textContent = 'Add item';
+      document.getElementById('i_save_btn').textContent = 'Save item';
+      document.getElementById('i_cancel_btn').style.display = 'none';
+      document.getElementById('i_margin_hint').textContent = '';
+    }
+
+    function deleteItem(idx) {
+      const items = load(KEYS.items);
+      const it = items[idx];
+      if (!it) return;
+      if (!confirm('Delete "' + it.name + '"?')) return;
+      items.splice(idx, 1);
+      save(KEYS.items, items);
+      ensureItems();
+      toast('Item deleted');
+    }
+
+    // ---------- Navigation ----------
+    function showPanel(id) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      const tab = document.querySelector(`.tab[data-panel="${id}"]`);
+      if (tab) tab.classList.add('active');
+      if (id === 'home' || id === 'data' || id === 'bank') refreshUI();
+      if (id === 'items') renderItemList();
+    }
+    document.querySelectorAll('.tab').forEach(t => {
+      t.addEventListener('click', () => showPanel(t.dataset.panel));
+    });
+
+    // ---------- Sales ----------
+    function saveSale() {
+      const item = document.getElementById('s_item').value.trim();
+      const qty = parseFloat(document.getElementById('s_qty').value) || 0;
+      const price = parseFloat(document.getElementById('s_price').value);
+      if (!item || qty <= 0) {
+        toast('Enter item and quantity');
+        return;
+      }
+      if (isNaN(price) || price <= 0) {
+        toast('Price is required (auto-fills from item list)');
+        return;
+      }
+      const sales = load(KEYS.sales);
+      const rec = {
+        id: uid('SAL'),
+        date: today(),
+        item,
+        batch: document.getElementById('s_batch').value.trim(),
+        qty,
+        price,
+        amount: +(qty * price).toFixed(2),
+        customer: document.getElementById('s_customer').value.trim() || 'WALK-IN',
+        staff: document.getElementById('s_staff').value,
+        payment: document.getElementById('s_pay').value,
+        receipt: document.getElementById('s_receipt').value.trim() || uid('RCPT'),
+        ts: Date.now()
+      };
+      sales.unshift(rec);
+      save(KEYS.sales, sales);
+
+      // remember / update item selling price (keep existing cost if known)
+      let items = load(KEYS.items);
+      const existing = items.find(i => i.name === item);
+      if (existing) {
+        existing.price = price;
+      } else {
+        items.push({ name: item, cost: 0, price: price });
+      }
+      save(KEYS.items, items);
+      ensureItems();
+
+      // clear form (keep staff/pay)
+      document.getElementById('s_item').value = '';
+      document.getElementById('s_qty').value = '1';
+      document.getElementById('s_price').value = '';
+      document.getElementById('s_batch').value = '';
+      document.getElementById('s_receipt').value = '';
+      toast('Sale saved · ' + rec.receipt);
+      showPanel('home');
+    }
+
+    // ---------- Purchases ----------
+    function savePurchase() {
+      const item = document.getElementById('p_item').value.trim();
+      const qty = parseFloat(document.getElementById('p_qty').value) || 0;
+      const cost = parseFloat(document.getElementById('p_cost').value) || 0;
+      const batch = document.getElementById('p_batch').value.trim();
+      if (!item || qty <= 0 || !batch) {
+        toast('Item, qty and batch are required');
+        return;
+      }
+      const purchases = load(KEYS.purchases);
+      const rec = {
+        id: uid('PUR'),
+        date: document.getElementById('p_date').value || today(),
+        item,
+        batch,
+        qty,
+        cost,
+        total: +(qty * cost).toFixed(2),
+        expiry: document.getElementById('p_expiry').value || '',
+        supplier: document.getElementById('p_supplier').value.trim(),
+        invoice: document.getElementById('p_invoice').value.trim(),
+        ts: Date.now()
+      };
+      purchases.unshift(rec);
+      save(KEYS.purchases, purchases);
+
+      // remember / update item cost (keep existing selling price if known)
+      let items = load(KEYS.items);
+      const existing = items.find(i => i.name === item);
+      if (existing) {
+        if (cost > 0) existing.cost = cost;
+      } else {
+        items.push({ name: item, cost: cost, price: 0 });
+      }
+      save(KEYS.items, items);
+      ensureItems();
+
+      ['p_item','p_qty','p_cost','p_batch','p_expiry','p_supplier','p_invoice'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('p_date').value = today();
+      toast('Purchase saved · ' + rec.id);
+      showPanel('home');
+    }
+
+    // ---------- Banking ----------
+    function saveBank() {
+      const type = document.getElementById('b_type').value;
+      const amount = parseFloat(document.getElementById('b_amount').value) || 0;
+      if (amount <= 0 && type !== 'opening') {
+        toast('Enter amount');
+        return;
+      }
+      if (type === 'opening') {
+        localStorage.setItem(KEYS.opening, String(amount));
+        toast('Opening float set to ' + money(amount));
+      } else {
+        const banking = load(KEYS.banking);
+        banking.unshift({
+          id: uid('BNK'),
+          date: today(),
+          type,
+          amount,
+          note: document.getElementById('b_note').value.trim(),
+          ts: Date.now()
+        });
+        save(KEYS.banking, banking);
+        toast('Banking entry saved');
+      }
+      document.getElementById('b_amount').value = '';
+      document.getElementById('b_note').value = '';
+      refreshUI();
+    }
+
+    // ---------- UI refresh ----------
+    function refreshUI() {
+      const sales = load(KEYS.sales);
+      const purchases = load(KEYS.purchases);
+      const banking = load(KEYS.banking);
+      const opening = parseFloat(localStorage.getItem(KEYS.opening) || '0');
+      const t = today();
+
+      const salesToday = sales.filter(s => s.date === t);
+      const purchToday = purchases.filter(p => p.date === t);
+      const salesTotal = salesToday.reduce((a, s) => a + s.amount, 0);
+      const purchTotal = purchToday.reduce((a, p) => a + p.total, 0);
+      const cashSales = sales.filter(s => s.payment === 'Cash').reduce((a, s) => a + s.amount, 0);
+      const cashExp = banking.filter(b => b.type === 'expense').reduce((a, b) => a + b.amount, 0);
+      const deposits = banking.filter(b => b.type === 'deposit').reduce((a, b) => a + b.amount, 0);
+      const withdrawals = banking.filter(b => b.type === 'withdrawal').reduce((a, b) => a + b.amount, 0);
+      const cashOnHand = opening + cashSales - cashExp - deposits + withdrawals;
+
+      document.getElementById('kpiSales').textContent = money(salesTotal);
+      document.getElementById('kpiPurch').textContent = money(purchTotal);
+      document.getElementById('kpiCount').textContent = salesToday.length;
+      document.getElementById('kpiCash').textContent = money(cashOnHand);
+
+      // recent sales
+      const recent = document.getElementById('recentSales');
+      if (!sales.length) {
+        recent.innerHTML = '<div class="empty">No sales yet.</div>';
+      } else {
+        recent.innerHTML = sales.slice(0, 8).map(s => `
+          <div class="list-item">
+            <strong>${s.item}</strong> · ${s.qty} × ${money(s.price)} = <strong>${money(s.amount)}</strong>
+            <div class="muted">${s.date} · ${s.payment} · ${s.receipt}</div>
+          </div>
+        `).join('');
+      }
+
+      // all lists on data panel
+      document.getElementById('allSales').innerHTML = sales.length
+        ? sales.map(s => `<div class="list-item"><strong>${s.id}</strong> ${s.item} ${s.qty}@${money(s.price)} = ${money(s.amount)} <span class="muted">${s.date} ${s.payment}</span></div>`).join('')
+        : '<div class="empty">—</div>';
+      document.getElementById('allPurchases').innerHTML = purchases.length
+        ? purchases.map(p => `<div class="list-item"><strong>${p.id}</strong> ${p.item} ${p.qty}@${money(p.cost)} batch ${p.batch} <span class="muted">${p.date}</span></div>`).join('')
+        : '<div class="empty">—</div>';
+
+      document.getElementById('bankSummary').innerHTML = `
+        Opening float: <strong>${money(opening)}</strong><br>
+        Cash sales: ${money(cashSales)} · Cash expenses: ${money(cashExp)}<br>
+        Deposits: ${money(deposits)} · Withdrawals: ${money(withdrawals)}<br>
+        <strong>Est. cash on hand: ${money(cashOnHand)}</strong>
+      `;
+    }
+
+    // ---------- Export ----------
+    function download(filename, text) {
+      const a = document.createElement('a');
+      a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text);
+      a.download = filename;
+      a.click();
+    }
+    function exportCSV(type) {
+      if (type === 'sales') {
+        const rows = load(KEYS.sales);
+        const header = 'SaleID,Date,Item,Batch,Qty,UnitPrice,Amount,Customer,Staff,Payment,Receipt';
+        const body = rows.map(s => [s.id,s.date,s.item,s.batch,s.qty,s.price,s.amount,s.customer,s.staff,s.payment,s.receipt].join(',')).join('\n');
+        download('fidato_sales.csv', header + '\n' + body);
+      } else if (type === 'purchases') {
+        const rows = load(KEYS.purchases);
+        const header = 'PurchaseID,Date,Item,Batch,Qty,UnitCost,Total,Expiry,Supplier,Invoice';
+        const body = rows.map(p => [p.id,p.date,p.item,p.batch,p.qty,p.cost,p.total,p.expiry,p.supplier,p.invoice].join(',')).join('\n');
+        download('fidato_purchases.csv', header + '\n' + body);
+      } else if (type === 'items') {
+        const rows = load(KEYS.items);
+        const header = 'ItemName,BuyingPrice,SellingPrice,MarginPct';
+        const body = rows.map(i => {
+          const m = marginPct(i.cost, i.price);
+          return [i.name, i.cost, i.price, m == null ? '' : m.toFixed(1)].join(',');
+        }).join('\n');
+        download('fidato_items.csv', header + '\n' + body);
+      } else {
+        const rows = load(KEYS.banking);
+        const header = 'ID,Date,Type,Amount,Note';
+        const body = rows.map(b => [b.id,b.date,b.type,b.amount,b.note].join(',')).join('\n');
+        download('fidato_banking.csv', header + '\n' + body);
+      }
+      toast('CSV downloaded');
+    }
+    function exportAllJSON() {
+      const data = {
+        items: load(KEYS.items),
+        sales: load(KEYS.sales),
+        purchases: load(KEYS.purchases),
+        banking: load(KEYS.banking),
+        opening: localStorage.getItem(KEYS.opening) || '0',
+        exportedAt: new Date().toISOString()
+      };
+      download('fidato_export.json', JSON.stringify(data, null, 2));
+      toast('JSON exported');
+    }
+    function clearAll() {
+      if (!confirm('Delete all local Fidato data on this device?')) return;
+      Object.values(KEYS).forEach(k => localStorage.removeItem(k));
+      ensureItems();
+      refreshUI();
+      toast('Local data cleared');
+    }
+
+    // ---------- Init ----------
+    document.getElementById('p_date').value = today();
+    ensureItems();
+    refreshUI();
+
+    // Auto-fill unit price when item is chosen or typed (Sales)
+    const sItem = document.getElementById('s_item');
+    sItem.addEventListener('change', autofillSalePrice);
+    sItem.addEventListener('blur', autofillSalePrice);
+    sItem.addEventListener('input', autofillSalePrice);
+
+    // Auto-fill unit cost when item is chosen or typed (Purchases)
+    const pItem = document.getElementById('p_item');
+    pItem.addEventListener('change', autofillPurchaseCost);
+    pItem.addEventListener('blur', autofillPurchaseCost);
+    pItem.addEventListener('input', autofillPurchaseCost);
+
+    // Live margin hint on Items form
+    document.getElementById('i_cost').addEventListener('input', updateMarginHint);
+    document.getElementById('i_price').addEventListener('input', updateMarginHint);
+
+    // PWA service worker (optional, silent fail)
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
